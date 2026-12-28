@@ -1,0 +1,4 @@
+# 원본 PDF 파일은 로컬 보관 전용 (GitHub 업로드 제외)
+*.pdf
+.DS_Store
+Thumbs.db
