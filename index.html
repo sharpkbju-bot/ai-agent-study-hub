@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>AI Agent Intelligence Hub — 인터랙티브 실무 플랫폼</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" id="brandHomeBtn" type="button" aria-label="통합 허브로 이동">
+        <span class="brand-mark">AI</span>
+        <span class="brand-text">
+          <strong>Agent Intelligence Hub</strong>
+          <small>Interactive PDF Playbook</small>
+        </span>
+      </button>
+
+      <nav class="nav-pills" id="mainNav" aria-label="주 내비게이션"></nav>
+
+      <div class="header-actions">
+        <button class="btn-chip" id="openSearchBtn" type="button" title="통합 검색 (Ctrl+K)">
+          <span>⌕ 검색</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="btn-chip btn-chip-accent" id="openAddGuideBtn" type="button" title="새 PDF 가이드 추가">
+          <span>＋ PDF 추가</span>
+        </button>
+        <button class="btn-icon" id="themeToggleBtn" type="button" aria-label="테마 전환" title="다크/라이트 테마 전환">
+          <span id="themeIcon">◐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appRoot" class="app-main" aria-live="polite"></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>AI Agent Intelligence Hub</strong> · 수록 자료집: AI상상력대장(황민) 비공식 실무 자료집 기반
+      </div>
+      <div class="footer-meta">
+        무단 재판매·변형 배포 금지 · 개인 학습 및 업무 참고용 · 확장형 Multi-PDF 아키텍처
+      </div>
+    </div>
+  </footer>
+
+  <!-- 통합 검색 모달 (Ctrl+K) -->
+  <dialog id="searchModal" class="modal-dialog" aria-labelledby="searchModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="searchModalTitle">통합 인텔리전스 검색</h2>
+        <button class="modal-close" type="button" data-close-modal="searchModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="search-input-wrap">
+        <input id="globalSearchInput" type="search" placeholder="페이지 주제, 프롬프트(예: P-03, 항공권, /swarm), 증상, 용어를 검색하세요..." autocomplete="off" />
+      </div>
+      <div id="globalSearchResults" class="search-results"></div>
+    </div>
+  </dialog>
+
+  <!-- 새 PDF 가이드 추가 모달 (확장성 지원) -->
+  <dialog id="addGuideModal" class="modal-dialog" aria-labelledby="addGuideTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="addGuideTitle">새 PDF 자료집 추가 (확장 등록)</h2>
+          <p class="modal-sub">향후 추가되는 PDF 자료집을 즉시 등록해 대시보드·프롬프트 스튜디오·통합 검색에 자동 연동합니다.</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="addGuideModal" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" type="button" data-add-tab="form">간편 등록 폼</button>
+        <button class="modal-tab" type="button" data-add-tab="json">JSON 가져오기 / 템플릿</button>
+      </div>
+
+      <form id="addGuideForm" class="add-guide-pane active" data-add-pane="form">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="agTitle">자료집 제목 *</label>
+            <input id="agTitle" type="text" required placeholder="예: 클로드 코드 실무 자동화 35p" />
+          </div>
+          <div class="field-group">
+            <label for="agShortTitle">내비게이션 짧은 이름 *</label>
+            <input id="agShortTitle" type="text" required placeholder="예: 클로드 코드 35p" />
+          </div>
+          <div class="field-group">
+            <label for="agSubtitle">한 줄 부제</label>
+            <input id="agSubtitle" type="text" placeholder="예: 터미널 에이전트로 업무 자동화하기" />
+          </div>
+          <div class="field-group">
+            <label for="agPages">페이지 수</label>
+            <input id="agPages" type="number" min="1" value="25" />
+          </div>
+          <div class="field-group">
+            <label for="agAuthor">저자 / 출처</label>
+            <input id="agAuthor" type="text" placeholder="예: AI상상력대장 (황민)" />
+          </div>
+          <div class="field-group">
+            <label for="agAccent">카드 포인트 컬러</label>
+            <select id="agAccent">
+              <option value="emerald">Emerald (에메랄드)</option>
+              <option value="violet">Violet (바이올렛)</option>
+              <option value="amber">Amber (앰버)</option>
+              <option value="rose">Rose (로즈)</option>
+              <option value="indigo">Indigo (인디고)</option>
+              <option value="cyan">Cyan (시안)</option>
+              <option value="blue">Blue (블루)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="agSummary">핵심 요약</label>
+          <textarea id="agSummary" rows="2" placeholder="이 PDF 자료집의 핵심 목적과 수록 내용을 요약해 주세요."></textarea>
+        </div>
+        <div class="field-group">
+          <label for="agTags">키워드 태그 (쉼표로 구분)</label>
+          <input id="agTags" type="text" placeholder="예: 에이전트, 자동화, 프롬프트, 무료 실습" />
+        </div>
+        <div class="field-group">
+          <label for="agPromptTitle">대표 프롬프트 제목 (선택)</label>
+          <input id="agPromptTitle" type="text" placeholder="예: 프로젝트 구조 자동 분석 요청" />
+        </div>
+        <div class="field-group">
+          <label for="agPromptText">대표 프롬프트 본문 ([대괄호] 변수 지원, 선택)</label>
+          <textarea id="agPromptText" rows="3" placeholder="예: [폴더 경로]의 구조를 분석하고 [목표]를 달성할 실행 계획을 표로 정리해 줘."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" type="button" data-close-modal="addGuideModal">취소</button>
+          <button class="btn-primary" type="submit">가이드 즉시 등록하기</button>
+        </div>
+      </form>
+
+      <div class="add-guide-pane" data-add-pane="json">
+        <p class="hint-text">
+          영구 추가 시 <code>data/guide-새이름.js</code> 파일을 만들고 <code>index.html</code>에 <code>&lt;script&gt;</code> 한 줄만 추가하면 됩니다.
+          또는 아래에서 JSON 파일을 바로 불러와 브라우저에 즉시 등록할 수 있습니다.
+        </p>
+        <div class="json-toolbar">
+          <label class="btn-secondary file-label">
+            JSON 파일 불러오기
+            <input id="jsonFileInput" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button class="btn-secondary" id="loadTemplateJsonBtn" type="button">표준 템플릿 불러오기</button>
+          <button class="btn-secondary" id="copyTemplateJsonBtn" type="button">템플릿 복사</button>
+        </div>
+        <textarea id="jsonImportArea" class="mono-textarea" rows="11" placeholder="표준 Guide JSON 데이터를 붙여넣거나 파일을 선택하세요."></textarea>
+        <div class="modal-actions">
+          <button class="btn-secondary" type="button" data-close-modal="addGuideModal">닫기</button>
+          <button class="btn-primary" id="importJsonSubmitBtn" type="button">JSON 가이드 등록</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scalable Multi-PDF Registry & Guide Modules -->
+  <script src="data/registry.js"></script>
+  <script src="data/guide-antigravity.js"></script>
+  <script src="data/guide-gemini.js"></script>
+  <!-- 향후 새 PDF 추가 시 여기에 <script src="data/guide-새자료.js"></script> 한 줄만 추가 -->
+  <script src="app.js"></script>
+</body>
+</html>
